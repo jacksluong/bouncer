@@ -1,0 +1,308 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fbfaf8;
+  --panel: #ffffff;
+  --line: #e4e1db;
+  --track: #b4b0a8;
+  --text: #1b1d22;
+  --muted: #6d7280;
+  --accent: #d9482f;
+  --accent-text: #ffffff;
+  --chal-todo: #a3a8b3;
+  --chal-done: #1f9d57;
+  --chal-next: #1b1d22;
+  --chal-wrong: #d9482f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0f13;
+    --panel: #14171d;
+    --line: #252a33;
+    --track: #5d6573;
+    --text: #e8eaf0;
+    --muted: #8a92a3;
+    --accent: #ff6b5e;
+    --accent-text: #0d0f13;
+    --chal-todo: #565d6b;
+    --chal-done: #7be0a4;
+    --chal-next: #f2f4f8;
+    --chal-wrong: #ff6b5e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 380px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+#app {
+  padding: 14px;
+}
+
+h1 {
+  margin: 2px 0 14px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+p:empty {
+  display: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--accent);
+}
+
+.sites {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 12px;
+}
+
+.site + .site,
+.rows:not(:empty) + .site {
+  border-top: 1px solid var(--line);
+}
+
+.site-main {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.site-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-status {
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.site > button:not(.site-main):not(.icon) {
+  padding: 3px 10px;
+}
+
+.add {
+  margin-top: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin-bottom: 8px;
+}
+
+.row > label {
+  flex: 1;
+}
+
+.row.off > label {
+  color: var(--muted);
+}
+
+.row > .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.general {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+input[type="text"],
+select {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+input[type="text"].site-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.site-input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+button.icon svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button.switch {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  padding: 0;
+  border-radius: 6px;
+}
+
+button.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--track);
+  transition: transform 0.15s ease;
+}
+
+button.switch[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+button.switch[aria-checked="true"]::after {
+  background: var(--accent-text);
+  transform: translateX(14px);
+}
+
+button.switch:disabled {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.switch::after {
+    transition: none;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+input[type="text"]:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actions.end {
+  justify-content: flex-end;
+}
+
+.reasons {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+
+#app .chal {
+  margin: 0 0 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 17px;
+}

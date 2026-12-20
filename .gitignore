@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.progress.md
+build/
+xcuserdata/
+.DS_Store
