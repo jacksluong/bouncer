@@ -56,14 +56,12 @@ To build, you will need Xcode, pnpm, and an [Apple Developer Program](https://de
 
 ```sh
 pnpm install
-pnpm test        # unit tests
-pnpm typecheck
-pnpm build       # bundles the extension into dist/
-pnpm icons       # redraws the icons in src/images/
-pnpm app         # builds the signed app at build/Bouncer.app
+pnpm app   # builds, signs, and notarizes build/Bouncer.app
 ```
 
-`pnpm app` signs with the identity in `Scripts/vars.sh`. Set `TEAM_ID` and `SIGNING_IDENTITY` there to your team ID and Developer ID Application certificate.
+Then move `build/Bouncer.app` into Applications and open it once.
+
+`pnpm app` signs and notarizes with the values in `Scripts/vars.sh`. Set `TEAM_ID` and `SIGNING_IDENTITY` there to your team ID and Developer ID Application certificate, and `NOTARY_PROFILE` to your `notarytool` keychain profile.
 
 - `src/shared/` holds the rule logic.
 - `src/content.ts` and `src/gate.ts` run in the page.

@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "TZ=America/New_York vitest run",
     "icons": "node Scripts/make-icons.mjs",
-    "app": "Scripts/build-app.sh"
+    "app": "Scripts/build-app.sh && Scripts/notarize.sh"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
