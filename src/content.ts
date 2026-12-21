@@ -23,24 +23,20 @@ const TOAST_STYLE = [
   'top:12px',
   'right:16px',
   'z-index:2147483647',
-  'box-sizing:border-box',
-  'display:flex',
-  'align-items:center',
-  'justify-content:center',
-  'width:40px',
-  'height:40px',
-  'border:2px solid #fff',
-  'border-radius:50%',
-  'background:#ff5a4d',
-  'color:#000',
-  'font:700 16px/1 -apple-system,BlinkMacSystemFont,sans-serif',
-  'letter-spacing:0',
-  'font-variant-numeric:tabular-nums',
-  'box-shadow:0 0 0 1px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.45)',
   'pointer-events:none',
 ]
   .map((rule) => rule + ' !important')
   .join(';');
+const TOAST_CSS = [
+  '*{box-sizing:border-box}',
+  '.box{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:2px solid #fff;border-radius:20px;background:#ff5a4d;color:#000;font:700 16px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.45)}',
+  '.box.pill{width:auto;padding:0 4px 0 2px;font-size:15px}',
+  '.pill .time{width:46px;text-align:center}',
+  'button{height:28px;margin:0;padding:0 12px;border:0;border-radius:14px;background:#000;color:#fff;font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;pointer-events:auto}',
+  'button:hover{background:#2b2b2b}',
+  'button:focus-visible{outline:2px solid #fff;outline-offset:1px}',
+  '[hidden]{display:none!important}',
+].join('\n');
 
 // Bottom edge of a bar across the top of the window, such as a navbar. 0 when there is none.
 function topBarBottom(): number {
@@ -164,7 +160,7 @@ async function main(): Promise<void> {
 
   let gate: Gate | null = null;
   let madeInert = false;
-  let toast: HTMLElement | null = null;
+  let toast: { host: HTMLElement; box: HTMLElement; time: HTMLElement; lock: HTMLButtonElement } | null = null;
   let counting = false;
   let countDomain = '';
   let lastBeatAt = 0;
@@ -266,21 +262,37 @@ async function main(): Promise<void> {
     madeInert = false;
   }
 
-  function showToast(text: string): void {
+  // The countdown. With lockable it is a pill that also holds the Lock button.
+  function showToast(text: string, lockable: boolean): void {
     if (!toast) {
-      toast = document.createElement('div');
-      toast.setAttribute('style', TOAST_STYLE);
+      const host = document.createElement('div');
+      host.setAttribute('style', TOAST_STYLE);
+      const style = document.createElement('style');
+      style.textContent = TOAST_CSS;
+      const box = document.createElement('div');
+      const time = document.createElement('span');
+      time.className = 'time';
+      const lock = document.createElement('button');
+      lock.textContent = 'Lock';
+      lock.addEventListener('click', () => {
+        if (site) void send({ type: 'lock', domain: site.domain }).then(refreshState);
+      });
+      box.append(time, lock);
+      host.attachShadow({ mode: 'closed' }).append(style, box);
+      toast = { host, box, time, lock };
     }
-    if (!toast.isConnected) document.documentElement?.append(toast);
-    if (toast.textContent !== text) toast.textContent = text;
-    const size = text.length <= 2 ? '16px' : text.length === 3 ? '14px' : '12px';
-    if (toast.style.fontSize !== size) toast.style.setProperty('font-size', size, 'important');
+    const { host, box, time, lock } = toast;
+    if (!host.isConnected) document.documentElement?.append(host);
+    if (time.textContent !== text) time.textContent = text;
+    const shape = lockable ? 'box pill' : 'box';
+    if (box.className !== shape) box.className = shape;
+    if (lock.hidden === lockable) lock.hidden = !lockable;
     const top = Math.round(topBarBottom()) + TOAST_GAP + 'px';
-    if (toast.style.top !== top) toast.style.setProperty('top', top, 'important');
+    if (host.style.top !== top) host.style.setProperty('top', top, 'important');
   }
 
   function hideToast(): void {
-    toast?.remove();
+    toast?.host.remove();
   }
 
   function checkUrl(navigationType?: string | null): void {
@@ -338,7 +350,7 @@ async function main(): Promise<void> {
       // An unlock shows its countdown on every page. A daily limit shows it near the end.
       const counting = status.state === 'unlocked' || (!exempt && status.leftMs <= WARN_MS);
       if (visible && counting) {
-        showToast(String(Math.ceil(status.leftMs / 1000)));
+        showToast(String(Math.ceil(status.leftMs / 1000)), status.state === 'unlocked');
       } else {
         hideToast();
       }
