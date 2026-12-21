@@ -238,7 +238,7 @@ describe('settings', () => {
     ]);
     expect(newSite('x.com')).toEqual({ domain: 'x.com', limitMin: 15, unlockMin: 5, maxUnlocks: 3, exemption: false, allowNav: false });
     expect(s.resetHour).toBe(4);
-    expect(s.stringLength).toBe(40);
+    expect(s.stringLength).toBe(50);
   });
 
   it('sanitizes bad input', () => {

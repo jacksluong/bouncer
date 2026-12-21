@@ -3,7 +3,7 @@ import { normalizeDomain } from './domain';
 import type { Settings, Site } from './types';
 
 export const DEFAULT_RESET_HOUR = 4;
-export const DEFAULT_STRING_LENGTH = 40;
+export const DEFAULT_STRING_LENGTH = 50;
 export const LIMIT_OPTIONS = [0, 5, 10, 15, 20, 30, 60];
 export const UNLOCK_OPTIONS = [1, 3, 5, 10, 15, 20];
 export const MAX_UNLOCKS_OPTIONS = [0, 1, 2, 3, 4, 5];
